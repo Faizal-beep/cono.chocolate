@@ -1,0 +1,215 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   BRAND TYPEFACE — PPTelegraf UltraBold (self-hosted, single weight)
+   Per request, this one face is used for ALL roles (display, serif, body,
+   mono). The weight range below makes the single file satisfy every
+   font-weight request (100–900) so the browser never synthesises a faux bold.
+   File: /public/fonts/PPTelegraf-UltraBold.otf  •  EULA: free for personal use.
+   ========================================================================== */
+@font-face {
+  font-family: 'PPTelegraf';
+  src: url('/fonts/PPTelegraf-UltraBold.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Display headings — StretchPro (self-hosted, single weight). An ultra-wide
+   editorial display face; used only for the heading role. PPTelegraf remains
+   the body/label face for readability. File: /public/fonts/StretchPro.otf */
+@font-face {
+  font-family: 'StretchPro';
+  src: url('/fonts/StretchPro.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  /* StretchPro is an ultra-wide face; scale it down so it occupies a footprint
+     closer to the original headings and preserves the layout balance. */
+  size-adjust: 72%;
+}
+
+/* Body copy — Inter (self-hosted). Clean, highly legible at text sizes. */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Regular.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   DESIGN TOKENS  (extracted from the Cono Chocolate PDF prototype)
+   Warm near-black, cinematic, editorial. Mapped into Tailwind via
+   tailwind.config.js -> theme.extend.colors.
+   ========================================================================== */
+:root {
+  --bg-base: #0b0907; /* page background, warm near-black */
+  --bg-elevated: #14100c; /* cards / raised surfaces */
+
+  --cocoa-900: #2b1a12;
+  --cocoa-700: #4a2c1a;
+  --cocoa-500: #6b3f23;
+
+  --amber: #c98a3c; /* primary warm accent (caramel / cocoa butter) */
+  --amber-soft: #e0a85a;
+
+  --magenta: #d4467a; /* secondary accent from the "60%" packaging — sparingly */
+
+  --cream: #f5ede3;
+
+  --text-primary: #f7f2ec;
+  --text-muted: rgba(247, 242, 236, 0.62);
+  --hairline: rgba(247, 242, 236, 0.12);
+
+  /* Shared photo legibility overlay */
+  --photo-scrim: linear-gradient(
+    180deg,
+    rgba(11, 9, 7, 0.15) 0%,
+    rgba(11, 9, 7, 0.4) 45%,
+    rgba(11, 9, 7, 0.85) 100%
+  );
+
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+@layer base {
+  * {
+    border-color: var(--hairline);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  /* Lenis controls scrolling; disable native smooth-scroll to avoid conflict */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.7;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: var(--amber);
+    color: var(--bg-base);
+  }
+
+  @keyframes fadein {
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Keyboard accessibility: clear focus ring everywhere */
+  :focus-visible {
+    outline: 2px solid var(--amber-soft);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Slim, warm scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-base);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--cocoa-700);
+    border-radius: 999px;
+    border: 2px solid var(--bg-base);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--cocoa-500);
+  }
+}
+
+/* ==========================================================================
+   REUSABLE UTILITIES
+   ========================================================================== */
+@layer utilities {
+  /* Photo legibility scrim — place over full-bleed imagery */
+  .photo-scrim::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--photo-scrim);
+    pointer-events: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* Subtle grain / vignette for cinematic depth */
+  .vignette::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      120% 80% at 50% 25%,
+      transparent 35%,
+      rgba(11, 9, 7, 0.55) 100%
+    );
+    pointer-events: none;
+  }
+
+  .gold-text {
+    background: linear-gradient(
+      100deg,
+      var(--amber-soft),
+      var(--cream) 40%,
+      var(--amber) 70%,
+      var(--amber-soft)
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hairline-t {
+    border-top: 1px solid var(--hairline);
+  }
+  .hairline-b {
+    border-bottom: 1px solid var(--hairline);
+  }
+}
+
+/* Respect reduced motion: kill looping/large motion, keep content visible */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
